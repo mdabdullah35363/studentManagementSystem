@@ -189,19 +189,32 @@ class StudentManagementSystem extends JFrame implements ActionListener {
     }
 
     private void deleteStudent() {
-        int row = table.getSelectedRow();
-        if (row == -1) {
-            JOptionPane.showMessageDialog(this, "Please select a student to delete", "Warning", JOptionPane.WARNING_MESSAGE);
+        String id = idField.getText().trim();
+        if (id.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please enter a Student ID to delete", "Warning", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
-        String id = (String) tableModel.getValueAt(row, 0);
+        boolean found = false;
+        for (Student s : students) {
+            if (s.getId().equalsIgnoreCase(id)) {
+                found = true;
+                break;
+            }
+        }
+
+        if (!found) {
+            JOptionPane.showMessageDialog(this, "Student ID not found!", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
         int confirm = JOptionPane.showConfirmDialog(this, "Delete student " + id + "?", "Confirm Delete", JOptionPane.YES_NO_OPTION);
 
         if (confirm == JOptionPane.YES_OPTION) {
-            students.removeIf(s -> s.getId().equals(id));
+            students.removeIf(s -> s.getId().equalsIgnoreCase(id));
             refreshTable();
             JOptionPane.showMessageDialog(this, "Student Deleted!", "Success", JOptionPane.INFORMATION_MESSAGE);
+            clearFields();
         }
     }
 
